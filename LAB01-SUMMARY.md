@@ -183,20 +183,43 @@ git branch experiment 253625e
 **Part A: the todo list I used:**
 
 ```text
-TODO
+pick d5ca5ab # Add search index
+fixup 79a79bb # fix typo in index
+fixup 952f825 # fixup! Add search index
+reword 83ed699 # wip
+fixup 5885252 # WIP debug print
+fixup 89cd116 # Add query parser
+fixup f268358 # Remove debug print
+reword b7b02a2 # add tests
 ```
 
 **Before / after `git log --oneline main..` and the tree ids:**
 
 ```text
-TODO
+Before:
+b7b02a2 add tests
+952f825 fixup! Add search index
+f268358 Remove debug print
+89cd116 Add query parser
+5885252 WIP debug print
+79a79bb fix typo in index
+83ed699 wip
+d5ca5ab Add search index
+Tree ID before: 330c62f8a165d208f42487788cd8820ecb5a1203
+
+After:
+0ef673b (HEAD -> feature/search) Add search tests
+52d173e Add query parser
+892dd03 Add search index
+Tree ID after: 330c62f8a165d208f42487788cd8820ecb5a1203
 ```
 
-**Why equal tree ids matter:** TODO
+**Why equal tree ids matter:** Identical tree IDs prove that the final directory snapshot (every file's contents and permissions) is byte-for-byte unchanged—only the commit history was rewritten, confirming no code was altered or lost during the rebase.
 
-**Part B: reflog line and command used:** TODO
+**Part B: reflog line and command used:** 5768679 feature/export@{1}: commit: Add XML exporter
+git reset --hard feature/export@{1}
 
-**When I'd use `squash` instead of `fixup`:** TODO
+**When I'd use `squash` instead of `fixup`:** Choose squash when both commits contain useful explanations or context in their commit messages that should be merged into the final commit message, and choose fixup when the follow-up commit is just a minor cleanup (like fixing a typo or removing a debug print) whose message should be discarded.
 
 ## Exercise 7 · `rebase --onto` & `--force-with-lease`
 
