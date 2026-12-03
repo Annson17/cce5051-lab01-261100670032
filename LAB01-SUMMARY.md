@@ -266,14 +266,32 @@ Never rewrite or rebase commits that have already been pushed to a shared branch
 **Graph of try-noff / try-squash / try-ff:**
 
 ```text
-TODO
+* eb979bc (try-ff) Add notification docs
+* 0216021 Add SMS channel
+* 97e6e02 Add email channel
+| * c7f11ff (try-noff) Merge branch 'feature/notifications' into try-noff
+|/| 
+| * 8569ff9 (feature/notifications) Add notification docs
+| * dbcd878 Add SMS channel
+| * 7ded327 Add email channel
+| | * 70a790b (try-squash) Add email and SMS notifications
+| |/  
+|/|   
+* | 0ee5385 (HEAD -> main) Update license holder
+|/  
+* 7ad2f30 Initial notifier
 ```
 
 | Strategy | History shape | Keeps individual commits? | Easy to revert a whole feature? |
 |---|---|---|---|
-| Merge commit (`--no-ff`) | TODO | TODO | TODO |
-| Rebase + fast-forward | TODO | TODO | TODO |
-| Squash | TODO | TODO | TODO |
+| Merge commit (`--no-ff`) | Non-linear (merge bubble per feature; linear with `--first-parent`) | Yes | Yes (`git revert -m 1 <merge>`) |
+| Rebase + fast-forward | Strictly linear | Yes | No (must revert each commit separately) |
+| Squash | Strictly linear (one commit per feature) | No (collapsed into one commit) | Yes (`git revert <squash-commit>`) |
+
+**Team recommendation (6 developers on a service with frequent releases):**
+
+Merge commit (--no-ff). For a 6-developer service releasing frequently, git merge --no-ff provides the safest operational workflow: individual feature commits stay intact so git bisect can isolate exact bugs, git log --first-parent still gives a clean one-commit-per-feature release view, and any broken feature can be rolled back immediately in production with a single git revert -m 1 <merge> command.
+
 
 ## Exercise 9 · Capstone: worktrees & parallel agents
 
