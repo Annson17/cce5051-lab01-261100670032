@@ -22,13 +22,13 @@ How to fill this in
 ```text
 # Team
 
-<<<<<<< HEAD
+<<< HEAD
 Lead: Ravi
 ||||||| e3937b5
 Lead: TBD
-=======
+===
 Lead: Asha
->>>>>>> feature/lead
+>>> feature/lead
 Repo: cce5051
 ```
 
@@ -45,7 +45,7 @@ It was safe because I had no uncommitted changes beforehand, so no work was lost
 **The `inventory.py` conflict as Git showed it:**
 
 ```text
-<<<<<<< HEAD
+<<< HEAD
 def total_value(items, discount_pct=0):
     """Return the total value of (price, qty) items after a percentage discount."""
     subtotal = sum(line_total(p, q) for p, q in items)
@@ -54,12 +54,12 @@ def total_value(items, discount_pct=0):
 def total_value(items):
     """Return the total value of (price, qty) items."""
     return sum(line_total(p, q) for p, q in items)
-=======
+===
 def total_value(items, tax_pct=0):
     """Return the total value of (price, qty) items including sales tax."""
     subtotal = sum(line_total(p, q) for p, q in items)
     return round(subtotal * (100 + tax_pct) / 100, 2)
->>>>>>> feature/tax
+>>> feature/tax
 ```
 
 **My final `total_value`:**
@@ -344,35 +344,48 @@ TODO
 integration strategy would you recommend for feature branches, and why? What does the team give
 up with your choice?
 
-TODO
+I recommend merge commits (git merge --no-ff) (or squash and merge if PRs are kept small and atomic).
+ For a 6-developer team shipping several times a week, --no-ff keeps every individual commit intact so git
+ bisect can pinpoint exact bugs, while allowing a broken feature to be rolled back cleanly in one step with
+ git revert -m 1 <merge-sha>. What the team gives up is a strictly linear commit graph, though git log
+ --first-parent still provides a clean one-line-per-feature view of releases.
 
 **D2. The golden rule.** State the golden rule of rebasing in your own words. Describe one
 situation where breaking it is acceptable, and what the team must do to make it safe.
 
-TODO
+Never rewrite or rebase commit history that has already been pushed to a shared branch where teammates are basing their
+ work, because rewriting creates new commit hashes and forces everyone else's branches to diverge. Breaking it is
+ acceptable on a solo feature branch—or on a coordinated team branch to clean up WIP commits or update its base
+ before merging a PR—provided everyone working on that branch agrees beforehand and the push is done using 
+--force-with-lease.
 
 **D3. `--force-with-lease`.** Explain exactly what the "lease" checks, and describe a situation
 where even `--force-with-lease` can overwrite a colleague's work.
 
-TODO
+It checks that origin/<branch> still matches your local remote-tracking ref (refs/remotes/origin/<branch>), rejecting the push if a teammate pushed new commits. It can still overwrite their work if you run git fetch (updating your local tracking pointer) and immediately run git push --force-with-lease without integrating their commits first.
 
 **D4. Worktrees and AI agents.** You are running three AI coding agents in parallel on one
 repository. Why are worktrees a better fit than three clones? What new risk do they introduce,
 and how would you manage it?
 
-TODO
+Worktrees share one .git object store and branch namespace, saving disk space, making agent commits immediately visible without push/fetch, and locking branches against duplicate checkouts. The risk is shared repository state (an uncoordinated git prune or hook/config change affects every worktree), which I manage by keeping each agent on its own branch/worktree and integrating sequentially from main.
 
 **D5. Recovery.** A teammate says *"I ran `git reset --hard` and lost a day's work"*. What
 questions do you ask first, and what will you try, in order?
 
-TODO
+First, ask if the work was committed, staged (git add), or untracked, and whether git gc/git prune was run. Then recover in order:
 
+Committed: Find the pre-reset hash in git reflog and restore it with git switch -c recovered <sha>.
+
+Staged only: Run git fsck --lost-found and recover dangling blobs from .git/lost-found/other/.
+
+Unstaged/untracked: Check editor local history (e.g., VS Code Timeline), since Git never stored those files.
 ---
 
 ## Declaration
 
-- **AI assistance used:** <yes/no>  <!-- replace with yes or no -->
-- **If yes, which tool and for what:** TODO  <!-- write "n/a" if no -->
+- **AI assistance used:** yes
+- **If yes, which tool and for what:** used for step-by-step guidance on Git workflows and explaining concepts.
 
 I confirm that all command output above was produced in my own terminal, and the explanations are
 my own.
