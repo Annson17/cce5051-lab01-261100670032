@@ -226,16 +226,40 @@ git reset --hard feature/export@{1}
 **`git lg` before and after `--onto`:**
 
 ```text
-TODO
+Before:
+* 804e1fa (HEAD -> main, origin/main) Add logging
+| * c91e6fb (origin/feature/payments, feature/payments) Add payment API
+| * aa122cc Add payment model
+| * d31cf8f (origin/feature/legacy-ui, feature/legacy-ui) Legacy UI: old layout
+| * 06d899b Legacy UI: old theme
+|/  
+* e7fbc38 Initial app
+
+After:
+* 0a7895f (HEAD -> feature/payments) Add payment API
+* d7f67bd Add payment model
+* 804e1fa (origin/main, main) Add logging
+| * c91e6fb (origin/feature/payments) Add payment API
+| * aa122cc Add payment model
+| * d31cf8f (origin/feature/legacy-ui, feature/legacy-ui) Legacy UI: old layout
+| * 06d899b Legacy UI: old theme
+|/  
+* e7fbc38 Initial app
 ```
 
 **The `--force-with-lease` rejection message:**
 
 ```text
-TODO
+To /home/msis/cce5051-lab01-sandbox/ex07-origin.git
+ ! [rejected]        feature/payments -> feature/payments (stale info)
+error: failed to push some refs to '/home/msis/cce5051-lab01-sandbox/ex07-origin.git'
 ```
 
-**What `--force` would have destroyed:** TODO
+**What `--force` would have destroyed:** git push --force would have unconditionally overwritten origin/feature/payments with my local branch, silently deleting the colleague's newly pushed commit 2985b1f (Add payment validation) from the remote repository.
+
+**The golden rule in your own words, with an example of when breaking it is acceptable:**
+
+Never rewrite or rebase commits that have already been pushed to a shared branch where teammates are basing their work, because changing commit hashes causes everyone else's history to diverge. Breaking it is acceptable on a solo feature branch—or on a coordinated team branch to clean up history or fix its base before merging a pull request—provided everyone involved agrees beforehand and you push using --force-with-lease.
 
 ## Exercise 8 · Merge vs rebase strategies
 
