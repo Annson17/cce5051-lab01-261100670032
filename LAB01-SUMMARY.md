@@ -102,17 +102,32 @@ Result: 8 passed, 0 failed  (git 2.56.0)
 
 ## Exercise 3 · Rebase with repeated conflicts
 
-**Where the rebase stopped, and why commit B didn't:** TODO
+**Where the rebase stopped, and why commit B didn't:** The rebase stopped twice: at Commit A (Add period to header) and Commit C (Add page count to footer). Commit B (Add row summary) did not stop because it modified body(), which main never touched, so Git applied it cleanly.
 
-**What *ours* / *theirs* meant at stop 1:** TODO
+**What *ours* / *theirs* meant at stop 1:** During a rebase, Git checks out main first and replays branch commits onto it, so ours (HEAD) was main's renamed header (Monthly Sales Report) and theirs (69aab5d) was Commit A (Add period to header).
 
 **`git range-diff main ORIG_HEAD HEAD`:**
 
 ```text
-TODO
+1:  69aab5d ! 1:  36d4c9e Add period to header
+    @@ report.py
+
+
+     -def header():
+    --    return "Monthly Report"
+    +-    return "Monthly Sales Report"
+     +def header(period):
+    -+    return f"Monthly Report - {period}"
+    ++    return f"Monthly Sales Report - {period}"
+
+
+      def body(rows):
+2:  b2cc98e = 2:  098b524 Add row summary
+3:  8800784 < -:  ------- Add page count to footer
+-:  ------- > 3:  0cace29 Add page count to footer
 ```
 
-**Meaning of the `=` and `!` lines:** TODO
+**Meaning of the `=` and `!` lines:** = (Add row summary) means the commit's patch was replayed identically onto main. ! (Add period to header, along with </> on Add page count to footer) means the patch changed because I had to resolve a conflict with main.
 
 ## Exercise 4 · Reset vs revert
 
