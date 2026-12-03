@@ -298,17 +298,31 @@ Merge commit (--no-ff). For a 6-developer service releasing frequently, git merg
 **`git worktree list` with all four worktrees, and the "already used by worktree" error:**
 
 ```text
-TODO
+/home/msis/cce5051-lab01-sandbox/ex09-agents-hub af1164b [main]
+/home/msis/cce5051-lab01-sandbox/ex09-wt-auth    175db2c [agent/auth]
+/home/msis/cce5051-lab01-sandbox/ex09-wt-billing 6f3b3ff [agent/billing]
+/home/msis/cce5051-lab01-sandbox/ex09-wt-search  9059610 [agent/search]
+fatal: 'agent/auth' is already used by worktree at '/home/msis/cce5051-lab01-sandbox/ex09-wt-auth'
 ```
 
-**Strategy I chose to integrate the agents' work, and why:** TODO
+**Strategy I chose to integrate the agents' work, and why:** I chose Rebase + fast-forward (git rebase followed by git merge --ff-only). As seen in Exercise 8, this strategy keeps main completely linear without merge bubbles, while preserving each agent's cleaned-up feature commits and my CHANGELOG.md commits as distinct steps—making git log easy to scan and git bisect accurate if a regression shows up later.
 
-**Billing's wrong base: what goes wrong and how I fixed it:** TODO
+**Billing's wrong base: what goes wrong and how I fixed it:** agent/billing was branched off agent/auth instead of main. If I simply ran git rebase main on agent/billing after rebasing agent/auth, Git would see the old agent/auth commits as new changes and replay them a second time onto main (causing duplicate commits and repeated config.py conflicts). To prevent this, I fixed agent/billing first—before agent/auth's hashes changed—by running git rebase --onto main agent/auth in ex09-wt-billing, which stripped out the agent/auth commits and rebased only the billing commits directly onto main.
 
 **Final `git lg` of main:**
 
 ```text
-TODO
+* 0fd3d29 (HEAD -> main) chore: restore APP_NAME in config.py
+* 8c0ce85 docs: record billing changes in CHANGELOG
+* 57ba1df Add billing selftest
+* e9bcdc7 Add invoice model
+* 73a3fee docs: record search changes in CHANGELOG
+* fdf3e0b Add search module
+* ef85452 docs: record auth changes in CHANGELOG
+* 2015de1 Add auth module
+* 63e82ad Add session TTL setting
+* af1164b Raise default timeout to 30s
+* 039ca14 Initial agents-hub
 ```
 
 ## Evidence tasks
