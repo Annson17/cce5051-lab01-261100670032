@@ -133,16 +133,22 @@ Result: 8 passed, 0 failed  (git 2.56.0)
 
 | Mode | What it did in this exercise |
 |---|---|
-| `--soft` | TODO |
-| `--mixed` | TODO |
-| `--hard` | TODO |
+| `--soft` | Undid 2 commits while keeping config_loader.py staged so I could combine parts 1 and 2 into one commit. |
+| `--mixed` | Undid the debug commit and unstaged debug_hooks.py, leaving it in my folder so I could delete it. |
+| `--hard` | Not run; using HEAD~3 at the start would have erased all 3 local commits and deleted their files permanently. |
 
-**Why the bug fix had to be a revert:** TODO
-
+**Why the bug fix had to be a revert:** "Introduce shouting bug" was already pushed to origin/main. Using git
+ reset would have rewritten shared history and blocked a normal git push,
+ whereas git revert added a new commit on top that safely undid the bug without erasing history.
 **Final `git lg`:**
 
 ```text
-TODO
+* bfa2f1e (HEAD -> main, origin/main) Revert "Introduce shouting bug"
+* cc7dd33 Add config loader
+* 39ac264 Add docs
+* a160696 Introduce shouting bug
+* 875544b Add farewell module
+* 3fa09cd Add greeting module
 ```
 
 ## Exercise 5 · Disaster recovery with reflog
@@ -150,18 +156,27 @@ TODO
 **The reflog I used (lines I relied on marked with `<==`):**
 
 ```text
-TODO
+67e3d41 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~3
+a0c2e25 HEAD@{1}: checkout: moving from experiment to main  <==
+253625e HEAD@{2}: commit: Experiment: benchmark notes  <==
+6c8876f HEAD@{3}: commit: Experiment: parallel export
+a0c2e25 HEAD@{4}: checkout: moving from main to experiment
+a0c2e25 HEAD@{5}: commit: Add export tests
+8a9e53a HEAD@{6}: commit: Add JSON export
+430033b HEAD@{7}: commit: Add CSV export
+67e3d41 (HEAD -> main) HEAD@{8}: commit (initial): Initial exporter skeleton
 ```
 
 **Recovery commands:**
 
 ```bash
-TODO
+git reset --hard HEAD@{1}
+git branch experiment 253625e
 ```
 
-**Why the deleted branch was still recoverable:** TODO
+**Why the deleted branch was still recoverable:** Deleting experiment removed the branch pointer and its branch-specific reflog, but Git keeps a separate HEAD reflog that logs every commit and checkout HEAD visited. Because HEAD was on experiment when Experiment: benchmark notes (253625e) was committed, the hash stayed in HEAD's reflog so I could recreate the branch there.
 
-**One loss the reflog cannot recover:** TODO
+**One loss the reflog cannot recover:** Uncommitted working-tree or staged edits wiped by git reset --hard or git checkout -- <file>, since the reflog only records commits that HEAD or a branch pointed to—never uncommitted files.
 
 ## Exercise 6 · Interactive rebase
 
