@@ -45,21 +45,59 @@ It was safe because I had no uncommitted changes beforehand, so no work was lost
 **The `inventory.py` conflict as Git showed it:**
 
 ```text
-TODO
+<<<<<<< HEAD
+def total_value(items, discount_pct=0):
+    """Return the total value of (price, qty) items after a percentage discount."""
+    subtotal = sum(line_total(p, q) for p, q in items)
+    return round(subtotal * (100 - discount_pct) / 100, 2)
+||||||| 4920ff2
+def total_value(items):
+    """Return the total value of (price, qty) items."""
+    return sum(line_total(p, q) for p, q in items)
+=======
+def total_value(items, tax_pct=0):
+    """Return the total value of (price, qty) items including sales tax."""
+    subtotal = sum(line_total(p, q) for p, q in items)
+    return round(subtotal * (100 + tax_pct) / 100, 2)
+>>>>>>> feature/tax
 ```
 
 **My final `total_value`:**
 
 ```python
-TODO
+def total_value(items, discount_pct=0, tax_pct=0):
+    """Return the total value of (price, qty) items after a percentage discount and sales tax."""
+    subtotal = sum(line_total(p, q) for p, q in items)
+    discounted = subtotal * (100 - discount_pct) / 100
+    return round(discounted * (100 + tax_pct) / 100, 2)
 ```
 
-**Why side-picking would have been wrong for `config.ini`:** TODO
+**Why side-picking would have been wrong for `config.ini`:** Relative to the base commit (USD and 5), main updated
+ currency to INR while feature/tax updated low_stock_threshold to 3 (and currency to EUR). 
+Picking ours (main) would have kept the stale threshold of 5, 
+whereas picking theirs (feature/tax) would have overwritten INR with EUR, 
+silently losing one team's update either way.
 
 **`git lg` after the merge and `./scripts/check.sh ex02`:**
 
 ```text
-TODO
+*   881c732 (HEAD -> main) Merge branch 'feature/tax'
+|\  
+| * a1b1c94 (feature/tax) Add sales tax support
+* | 7991d1f Add percentage discount support
+|/  
+* 4920ff2 Initial inventory module
+== ex02 · multi-file conflicts
+  [PASS] main tip is a merge of feature/tax
+  [PASS] no conflict markers on main
+  [PASS] no merge in progress and working tree clean
+  [PASS] test_inventory.py passes
+  [PASS] both test_discount and test_tax kept
+  [PASS] discount AND tax both applied (100, -10%, +18% = 106.2)
+  [PASS] config.ini: currency = INR (main) and threshold = 3 (tax team)
+  [PASS] README keeps both the Discounts and Tax sections
+
+Result: 8 passed, 0 failed  (git 2.56.0)
 ```
 
 ## Exercise 3 · Rebase with repeated conflicts
