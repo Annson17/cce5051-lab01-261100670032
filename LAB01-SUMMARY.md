@@ -20,12 +20,25 @@ How to fill this in
 **Conflicted `team.md` (with diff3 markers):**
 
 ```text
-TODO
+# Team
+
+<<<<<<< HEAD
+Lead: Ravi
+||||||| e3937b5
+Lead: TBD
+=======
+Lead: Asha
+>>>>>>> feature/lead
+Repo: cce5051
 ```
 
-**What base / ours / theirs represented here:** TODO
+**What base / ours / theirs represented here:** base was the original commit (Lead: TBD) 
+before either branch made edits. ours was main (Lead: Ravi), and theirs was feature/lead (Lead: Asha), 
+so Git paused because both branches modified the same line differently.
 
-**What `git merge --abort` restored and why it was safe:** TODO
+**What `git merge --abort` restored and why it was safe:** git merge --abort canceled the unfinished merge,
+removed the conflict markers from team.md, and reset the repo back to my last main commit. 
+It was safe because I had no uncommitted changes beforehand, so no work was lost.
 
 ## Exercise 2 · Multi-file conflicts
 
