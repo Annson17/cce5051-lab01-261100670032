@@ -325,15 +325,20 @@ fatal: 'agent/auth' is already used by worktree at '/home/msis/cce5051-lab01-san
 * 039ca14 Initial agents-hub
 ```
 
+**Two advantages of worktrees over separate clones, and one risk:**
+
+**Advantages:** (1) All worktrees share a single `.git` object store, saving disk space and avoiding redundant clones/fetches; (2) all worktrees share the exact same branch namespace, so commits made in one worktree are immediately visible in every other worktree without pushing or fetching. **Risk:** Because all worktrees share the same repository state (and Git locks a branch from being checked out in two worktrees at once), an uncoordinated `git prune`, hook/config edit, or destructive ref operation affects every active worktree at once.
+
 ## Evidence tasks
 
-- **E1 merge commit (hash):** TODO
-- **E2 pull request URL and merge button used:** TODO
+- **E1 merge commit (hash):** ac4151922744a05f58f20c519097671bc1526563
+- **E2 pull request URL and merge button used:** https://github.com/Annson17/cce5051-lab01-261100670032/pull/1 — merged using Create a merge commit
 
 **`./scripts/check.sh all` and `./scripts/check.sh evidence`:**
 
 ```text
-TODO
+Result: 62 passed, 0 failed  (git 2.56.0)
+Result: 5 passed, 0 failed  (git 2.56.0)
 ```
 
 ---
@@ -385,7 +390,7 @@ Unstaged/untracked: Check editor local history (e.g., VS Code Timeline), since G
 ## Declaration
 
 - **AI assistance used:** yes
-- **If yes, which tool and for what:** used for step-by-step guidance on Git workflows and explaining concepts.
+- **If yes, which tool and for what:** Gemini — used for step-by-step guidance on Git workflows and explaining concepts.
 
 I confirm that all command output above was produced in my own terminal, and the explanations are
 my own.
